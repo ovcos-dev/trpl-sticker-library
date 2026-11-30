@@ -9,17 +9,13 @@
     var DEFAULT_BORDER = '#3a3a3a';
     var PANEL = '__panel__'; // 목록의 Panel Settings 항목 id
 
-    // Online Script 버튼(source: 'online')은 TRPL Online Script 목록에서만 표시
-    var CATEGORIES = [
-        { title: 'Execute Script', addType: 'script', match: function (b) { return b.source !== 'online' && (b.type === 'script' || b.type === 'file'); } },
-        { title: 'Add Expression', addType: 'expression', match: function (b) { return b.source !== 'online' && b.type === 'expression'; } }
-    ];
-    var ONLINE_TITLE = 'TRPL Online Script';
-    // Online의 Script / Expression 하위 목록은 기본 닫힘
+    // 목록 트리: 패널 설정 / Online Script · Script / Online Script · Expression / 내 스크립트
+    // Online Script 버튼(source: 'online')은 Online 그룹에만, 직접 만든 버튼은 '내 스크립트'에 표시
     var ONLINE_GROUPS = [
-        { key: 'online:script', title: 'Script', kind: 'script' },
-        { key: 'online:expression', title: 'Expression', kind: 'expression' }
+        { key: 'online:script', title: 'Online Script · Script', kind: 'script' },
+        { key: 'online:expression', title: 'Online Script · Expression', kind: 'expression' }
     ];
+    var MINE = 'mine';
     var collapsed = { 'online:script': true, 'online:expression': true };
 
     // 목록 항목 앞 아이콘 칸: 아이콘이 없으면 '?'
@@ -57,27 +53,25 @@
 
         var panelRow = document.createElement('div');
         panelRow.className = 'cat panel-item' + (selectedId === PANEL ? ' selected' : '');
-        panelRow.innerHTML = '<svg viewBox="0 0 24 24"><path d="M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z"/></svg><span class="t">Panel Settings</span>';
+        panelRow.innerHTML = '<svg viewBox="0 0 24 24"><path d="M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z"/></svg><span class="t">패널 설정</span>';
         panelRow.onclick = function () { select(PANEL); };
         list.appendChild(panelRow);
 
         renderOnlineList(list, q);
 
-        CATEGORIES.forEach(function (cat) {
-            var items = config.buttons.filter(cat.match).filter(function (b) {
-                return !q || (b.name + ' ' + b.displayName).toLowerCase().indexOf(q) >= 0;
-            });
+        // 내 스크립트: 직접 만든 Script / Expression / 연결 파일 버튼
+        var items = config.buttons.filter(function (b) { return b.source !== 'online'; }).filter(function (b) {
+            return !q || (b.name + ' ' + b.displayName).toLowerCase().indexOf(q) >= 0;
+        });
+        var head = document.createElement('div');
+        head.className = 'cat' + (collapsed[MINE] ? ' closed' : '');
+        head.innerHTML = '<span class="arrow"></span><span class="t">내 스크립트</span><span class="count"></span><span class="add" title="추가 (Script / Expression)">+</span>';
+        head.querySelector('.count').textContent = items.length;
+        head.onclick = function () { collapsed[MINE] = !collapsed[MINE]; renderList(); };
+        head.querySelector('.add').onclick = function (e) { e.stopPropagation(); showChooser(); };
+        list.appendChild(head);
 
-            var head = document.createElement('div');
-            head.className = 'cat' + (collapsed[cat.title] ? ' closed' : '');
-            head.innerHTML = '<span class="arrow"></span><span class="t"></span><span class="add" title="추가">+</span>';
-            head.querySelector('.t').textContent = cat.title;
-            head.onclick = function () { collapsed[cat.title] = !collapsed[cat.title]; renderList(); };
-            head.querySelector('.add').onclick = function (e) { e.stopPropagation(); addButton(cat.addType); };
-            list.appendChild(head);
-
-            if (collapsed[cat.title]) return;
-
+        if (!collapsed[MINE]) {
             items.forEach(function (b) {
                 var row = document.createElement('div');
                 row.className = 'item' + (b.id === selectedId ? ' selected' : '');
@@ -89,7 +83,8 @@
                 row.querySelector('.trash').onclick = function (e) { e.stopPropagation(); removeButton(b.id); };
                 list.appendChild(row);
             });
-        });
+        }
+        renderDock();
     }
 
     // ---------- TRPL Online Script 목록 ----------
@@ -108,28 +103,16 @@
 
     function renderOnlineList(list, q) {
         var cache = Online.cached();
-        var head = document.createElement('div');
-        head.className = 'cat' + (collapsed[ONLINE_TITLE] ? ' closed' : '');
-        head.innerHTML = '<span class="arrow"></span><span class="t"></span>' +
-            '<span class="add refresh' + (online.loading ? ' spin' : '') + '" title="목록 새로고침">⟳</span>';
-        head.querySelector('.t').textContent = ONLINE_TITLE;
-        head.onclick = function () { collapsed[ONLINE_TITLE] = !collapsed[ONLINE_TITLE]; renderList(); };
-        head.querySelector('.refresh').onclick = function (e) { e.stopPropagation(); refreshOnline(true); };
-        list.appendChild(head);
-        if (collapsed[ONLINE_TITLE]) return;
-
         var note = document.createElement('div');
         note.className = 'online-note' + (online.error ? ' error' : '');
         note.textContent = online.loading ? '목록을 불러오는 중입니다...'
             : online.error ? online.error + (cache ? ' (마지막 목록 표시)' : '')
             : cache ? '마지막 갱신 ' + timeText(cache.fetchedAt)
             : '목록이 없습니다. ⟳ 버튼을 눌러 불러오세요.';
-        list.appendChild(note);
-        if (!cache) return;
 
-        // Script / Expression 하위 목록
-        ONLINE_GROUPS.forEach(function (g) {
-            var items = cache.items.filter(function (it) { return it.kind === g.kind; });
+        // Online Script · Script / Online Script · Expression (첫 그룹 머리에 새로고침, 그 아래 갱신 상태)
+        ONLINE_GROUPS.forEach(function (g, gi) {
+            var items = cache ? cache.items.filter(function (it) { return it.kind === g.kind; }) : [];
             // GitHub에서 삭제됐지만 패널에 남아있는 버튼도 목록에 표시 (편집·제거용)
             var paths = {};
             items.forEach(function (it) { paths[it.path] = true; });
@@ -141,12 +124,15 @@
             });
             items = items.filter(function (it) { return !q || it.name.toLowerCase().indexOf(q) >= 0; });
             var sub = document.createElement('div');
-            sub.className = 'cat sub' + (collapsed[g.key] ? ' closed' : '');
-            sub.innerHTML = '<span class="arrow"></span><span class="t"></span><span class="count"></span>';
+            sub.className = 'cat' + (collapsed[g.key] ? ' closed' : '');
+            sub.innerHTML = '<span class="arrow"></span><span class="t"></span><span class="count"></span>' +
+                (gi === 0 ? '<span class="add refresh' + (online.loading ? ' spin' : '') + '" title="목록 새로고침">⟳</span>' : '');
             sub.querySelector('.t').textContent = g.title;
             sub.querySelector('.count').textContent = items.length;
             sub.onclick = function () { collapsed[g.key] = !collapsed[g.key]; renderList(); };
+            if (gi === 0) sub.querySelector('.refresh').onclick = function (e) { e.stopPropagation(); refreshOnline(true); };
             list.appendChild(sub);
+            if (gi === 0) list.appendChild(note);
             if (!collapsed[g.key]) items.forEach(function (it) { list.appendChild(onlineRow(it)); });
         });
     }
@@ -678,7 +664,7 @@
         };
         config.buttons.push(b);
         saveAndNotify();
-        delete collapsed[isExpr ? 'Add Expression' : 'Execute Script'];
+        delete collapsed[MINE];
         select(b.id);
         $('fDisplay').focus();
     }
@@ -783,6 +769,122 @@
         if (e.key === 'Enter') { e.preventDefault(); runIconSearch(false); }
         if (e.key === 'Escape') closeIconSearch();
     };
+
+    // ---------- 가운데: 패널 미리보기 (클릭 = 선택, 드래그 = 순서 변경) ----------
+    var dragId = null;
+    function renderDock() {
+        var box = $('dockPreview');
+        box.innerHTML = '';
+        box.style.setProperty('--btn-size', config.settings.buttonSize + 'px');
+        config.buttons.forEach(function (b) {
+            var el = makeBtnEl(b, Store.sizeOf(config, b));
+            if (b.id === selectedId) el.classList.add('selected');
+            el.title = b.name || b.displayName || '';
+            el.draggable = true;
+            el.onclick = function () { select(b.id); };
+            el.ondragstart = function (e) {
+                dragId = b.id;
+                el.classList.add('dragging');
+                e.dataTransfer.effectAllowed = 'move';
+                e.dataTransfer.setData('text/plain', b.id);
+            };
+            el.ondragend = function () { dragId = null; renderDock(); };
+            el.ondragover = function (e) {
+                if (!dragId || dragId === b.id) return;
+                e.preventDefault();
+                var r = el.getBoundingClientRect();
+                var after = e.clientX > r.left + r.width / 2;
+                el.classList.toggle('drop-after', after);
+                el.classList.toggle('drop-before', !after);
+            };
+            el.ondragleave = function () { el.classList.remove('drop-before', 'drop-after'); };
+            el.ondrop = function (e) {
+                e.preventDefault();
+                var after = el.classList.contains('drop-after');
+                moveButton(dragId, b.id, after);
+            };
+            box.appendChild(el);
+        });
+    }
+
+    // from 버튼을 to 버튼 앞(after=false) 또는 뒤에 놓기
+    function moveButton(fromId, toId, after) {
+        if (!fromId || fromId === toId) return;
+        config = Store.load(); // 패널 쪽 변경 덮어쓰기 방지
+        var from = -1;
+        for (var i = 0; i < config.buttons.length; i++) if (config.buttons[i].id === fromId) from = i;
+        if (from < 0) return;
+        var moved = config.buttons.splice(from, 1)[0];
+        var to = -1;
+        for (var j = 0; j < config.buttons.length; j++) if (config.buttons[j].id === toId) to = j;
+        if (to < 0) return;
+        config.buttons.splice(after ? to + 1 : to, 0, moved);
+        saveAndNotify();
+        renderList();
+    }
+
+    // ---------- 열 폭·창 크기 기억 (%APPDATA%/TRPL_Sticker/ui.json, 배포 기본값과 무관) ----------
+    var UI_FILE = Store.dir + '/ui.json';
+    var COL_MIN = { side: 180, dockCol: 200 };
+    var DETAIL_MIN = 360;
+    var ui = (function () {
+        try { return JSON.parse(Store.readText(UI_FILE) || '{}') || {}; } catch (e) { return {}; }
+    })();
+    function saveUi() {
+        window.cep.fs.makedir(Store.dir);
+        window.cep.fs.writeFile(UI_FILE, JSON.stringify(ui, null, 2));
+    }
+    // 오른쪽 설정 영역이 최소 폭을 지키도록 가운데 → 왼쪽 순으로 줄임
+    function applyCols() {
+        var side = $('side'), dock = $('dockCol');
+        var sw = Math.max(COL_MIN.side, ui.side || 260);
+        var dw = Math.max(COL_MIN.dockCol, ui.dockCol || 264);
+        var room = window.innerWidth - DETAIL_MIN - 10;
+        if (sw + dw > room) dw = Math.max(COL_MIN.dockCol, room - sw);
+        if (sw + dw > room) sw = Math.max(COL_MIN.side, room - dw);
+        side.style.width = sw + 'px';
+        dock.style.width = dw + 'px';
+    }
+    Array.prototype.forEach.call(document.querySelectorAll('.divider'), function (dv) {
+        dv.onmousedown = function (e) {
+            e.preventDefault();
+            var key = dv.getAttribute('data-target');
+            var col = $(key);
+            var startX = e.clientX, startW = col.getBoundingClientRect().width;
+            var other = key === 'side' ? $('dockCol') : $('side');
+            dv.classList.add('drag');
+            document.body.classList.add('resizing');
+            function onMove(ev) {
+                var max = window.innerWidth - DETAIL_MIN - 10 - other.getBoundingClientRect().width;
+                var w = Math.min(max, Math.max(COL_MIN[key], startW + ev.clientX - startX));
+                col.style.width = w + 'px';
+            }
+            function onUp() {
+                document.removeEventListener('mousemove', onMove);
+                document.removeEventListener('mouseup', onUp);
+                dv.classList.remove('drag');
+                document.body.classList.remove('resizing');
+                ui[key] = Math.round(col.getBoundingClientRect().width);
+                saveUi();
+            }
+            document.addEventListener('mousemove', onMove);
+            document.addEventListener('mouseup', onUp);
+        };
+    });
+    // 창 크기: 마지막 크기로 복원 (manifest의 최소·최대 크기 안에서)
+    if (ui.winW && ui.winH && window.CSInterface) {
+        try { new CSInterface().resizeContent(ui.winW, ui.winH); } catch (e) {}
+    }
+    var resizeTimer;
+    window.addEventListener('resize', function () {
+        applyCols();
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(function () {
+            ui.winW = window.innerWidth; ui.winH = window.innerHeight;
+            saveUi();
+        }, 500);
+    });
+    applyCols();
 
     // ---------- 이벤트 ----------
     Events.on(Events.TYPES.COMMAND, function (cmd) {
