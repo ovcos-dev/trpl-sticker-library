@@ -407,6 +407,7 @@ textarea[readonly] { color: var(--muted); }
 
 /* 버튼 글자는 줄바꿈 없이, 메시지는 한 줄 말줄임 */
 button { white-space: nowrap; }
+.choices button { white-space: normal; } /* 유형 선택 카드는 설명 줄바꿈 허용 */
 .actions button { flex-shrink: 0; }
 #msg { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #btnUpdate.dirty { box-shadow: 0 0 0 2px rgba(74, 158, 255, 0.35); }
