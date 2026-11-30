@@ -4,6 +4,10 @@
 // 문서: https://docs.github.com/en/rest/releases/releases#get-the-latest-release
 
 var Updater = (function () {
+    // CEP Node: 메인 프레임의 require가 없으면(분리 컨텍스트) cep_node의 것을 사용
+    var require = typeof window.require === 'function' ? window.require
+        : (window.cep_node && typeof window.cep_node.require === 'function' ? window.cep_node.require : undefined);
+    var Buffer = window.Buffer || (window.cep_node && window.cep_node.Buffer);
     var cs = new CSInterface();
     var ASSET = 'TRPL_Sticker.zip';
     var INTERVAL = 6 * 60 * 60 * 1000; // 자동 확인 최소 간격 (GitHub 요청 제한 절약)

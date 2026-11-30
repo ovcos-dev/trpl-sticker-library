@@ -9,13 +9,17 @@
     var DEFAULT_BORDER = '#3a3a3a';
     var PANEL = '__panel__'; // 목록의 Panel Settings 항목 id
 
-    // 목록 트리: 패널 설정 / Online Script · Script / Online Script · Expression / 내 스크립트
-    // Online Script 버튼(source: 'online')은 Online 그룹에만, 직접 만든 버튼은 '내 스크립트'에 표시
+    // 목록 트리: 패널 설정 / Github (Script · Expression) / Add Script / Add Expression
+    // Online Script 버튼(source: 'online')은 Github 그룹에만, 직접 만든 버튼은 Add Script / Add Expression에 표시
+    var GITHUB = 'github';
     var ONLINE_GROUPS = [
-        { key: 'online:script', title: 'Online Script · Script', kind: 'script' },
-        { key: 'online:expression', title: 'Online Script · Expression', kind: 'expression' }
+        { key: 'online:script', title: 'Script', kind: 'script' },
+        { key: 'online:expression', title: 'Expression', kind: 'expression' }
     ];
-    var MINE = 'mine';
+    var MINE_GROUPS = [
+        { key: 'mine:script', title: 'Add Script', addType: 'script', match: function (b) { return b.type === 'script' || b.type === 'file'; } },
+        { key: 'mine:expression', title: 'Add Expression', addType: 'expression', match: function (b) { return b.type === 'expression'; } }
+    ];
     var collapsed = { 'online:script': true, 'online:expression': true };
 
     // 목록 항목 앞 아이콘 칸: 아이콘이 없으면 '?'
@@ -40,6 +44,7 @@
     function flash(text, isError) {
         var m = $('msg');
         m.textContent = text;
+        m.title = text;
         m.className = isError ? 'error' : '';
         clearTimeout(flash.t);
         flash.t = setTimeout(function () { m.textContent = ''; }, 2500);
@@ -59,19 +64,20 @@
 
         renderOnlineList(list, q);
 
-        // 내 스크립트: 직접 만든 Script / Expression / 연결 파일 버튼
-        var items = config.buttons.filter(function (b) { return b.source !== 'online'; }).filter(function (b) {
-            return !q || (b.name + ' ' + b.displayName).toLowerCase().indexOf(q) >= 0;
-        });
-        var head = document.createElement('div');
-        head.className = 'cat' + (collapsed[MINE] ? ' closed' : '');
-        head.innerHTML = '<span class="arrow"></span><span class="t">내 스크립트</span><span class="count"></span><span class="add" title="추가 (Script / Expression)">+</span>';
-        head.querySelector('.count').textContent = items.length;
-        head.onclick = function () { collapsed[MINE] = !collapsed[MINE]; renderList(); };
-        head.querySelector('.add').onclick = function (e) { e.stopPropagation(); showChooser(); };
-        list.appendChild(head);
-
-        if (!collapsed[MINE]) {
+        // Add Script / Add Expression: 직접 만든 버튼 (+ 로 추가)
+        MINE_GROUPS.forEach(function (g) {
+            var items = config.buttons.filter(function (b) { return b.source !== 'online' && g.match(b); }).filter(function (b) {
+                return !q || (b.name + ' ' + b.displayName).toLowerCase().indexOf(q) >= 0;
+            });
+            var head = document.createElement('div');
+            head.className = 'cat' + (collapsed[g.key] ? ' closed' : '');
+            head.innerHTML = '<span class="arrow"></span><span class="t"></span><span class="count"></span><span class="add" title="추가">+</span>';
+            head.querySelector('.t').textContent = g.title;
+            head.querySelector('.count').textContent = items.length;
+            head.onclick = function () { collapsed[g.key] = !collapsed[g.key]; renderList(); };
+            head.querySelector('.add').onclick = function (e) { e.stopPropagation(); addButton(g.addType); };
+            list.appendChild(head);
+            if (collapsed[g.key]) return;
             items.forEach(function (b) {
                 var row = document.createElement('div');
                 row.className = 'item' + (b.id === selectedId ? ' selected' : '');
@@ -83,7 +89,7 @@
                 row.querySelector('.trash').onclick = function (e) { e.stopPropagation(); removeButton(b.id); };
                 list.appendChild(row);
             });
-        }
+        });
         renderDock();
     }
 
@@ -110,8 +116,18 @@
             : cache ? '마지막 갱신 ' + timeText(cache.fetchedAt)
             : '목록이 없습니다. ⟳ 버튼을 눌러 불러오세요.';
 
-        // Online Script · Script / Online Script · Expression (첫 그룹 머리에 새로고침, 그 아래 갱신 상태)
-        ONLINE_GROUPS.forEach(function (g, gi) {
+        // Github 머리 (새로고침 + 갱신 상태) 아래 Script / Expression 하위 목록
+        var head = document.createElement('div');
+        head.className = 'cat' + (collapsed[GITHUB] ? ' closed' : '');
+        head.innerHTML = '<span class="arrow"></span><span class="t">Github</span>' +
+            '<span class="add refresh' + (online.loading ? ' spin' : '') + '" title="목록 새로고침">⟳</span>';
+        head.onclick = function () { collapsed[GITHUB] = !collapsed[GITHUB]; renderList(); };
+        head.querySelector('.refresh').onclick = function (e) { e.stopPropagation(); refreshOnline(true); };
+        list.appendChild(head);
+        if (collapsed[GITHUB]) return;
+        list.appendChild(note);
+
+        ONLINE_GROUPS.forEach(function (g) {
             var items = cache ? cache.items.filter(function (it) { return it.kind === g.kind; }) : [];
             // GitHub에서 삭제됐지만 패널에 남아있는 버튼도 목록에 표시 (편집·제거용)
             var paths = {};
@@ -124,15 +140,12 @@
             });
             items = items.filter(function (it) { return !q || it.name.toLowerCase().indexOf(q) >= 0; });
             var sub = document.createElement('div');
-            sub.className = 'cat' + (collapsed[g.key] ? ' closed' : '');
-            sub.innerHTML = '<span class="arrow"></span><span class="t"></span><span class="count"></span>' +
-                (gi === 0 ? '<span class="add refresh' + (online.loading ? ' spin' : '') + '" title="목록 새로고침">⟳</span>' : '');
+            sub.className = 'cat sub' + (collapsed[g.key] ? ' closed' : '');
+            sub.innerHTML = '<span class="arrow"></span><span class="t"></span><span class="count"></span>';
             sub.querySelector('.t').textContent = g.title;
             sub.querySelector('.count').textContent = items.length;
             sub.onclick = function () { collapsed[g.key] = !collapsed[g.key]; renderList(); };
-            if (gi === 0) sub.querySelector('.refresh').onclick = function (e) { e.stopPropagation(); refreshOnline(true); };
             list.appendChild(sub);
-            if (gi === 0) list.appendChild(note);
             if (!collapsed[g.key]) items.forEach(function (it) { list.appendChild(onlineRow(it)); });
         });
     }
@@ -221,7 +234,8 @@
     function select(id) {
         selectedId = id;
         var b = find(id);
-        if (b && b.source === 'online') delete collapsed['online:' + (b.type === 'expression' ? 'expression' : 'script')];
+        if (b && b.source === 'online') { delete collapsed[GITHUB]; delete collapsed['online:' + (b.type === 'expression' ? 'expression' : 'script')]; }
+        if (b && b.source !== 'online') delete collapsed[b.type === 'expression' ? 'mine:expression' : 'mine:script'];
         renderList();
         fillForm();
     }
@@ -237,9 +251,7 @@
         $('detail').classList.toggle('insp', !!b);
         if (!b) return;
         filling = true;
-        clearTimeout(saveTimer);
-        if (!original || original.id !== b.id) original = JSON.parse(JSON.stringify(b));
-        $('saveState').textContent = '';
+        markDirty(false);
         $('hTitle').textContent = b.displayName || b.name || '';
         var tags = [b.source === 'online' ? 'Online' : '내 스크립트', b.type === 'expression' ? 'Expression' : b.type === 'file' ? '파일 연결' : 'Script'];
         $('hTags').innerHTML = '';
@@ -609,8 +621,16 @@
 
     // 신형 Windows 파일 선택창: Node.js → PowerShell → .NET OpenFileDialog
     // opts: { title, filter, initialPath }
+    // CEP Node: 메인 프레임은 require, 분리 컨텍스트·하위 프레임은 cep_node.require
+    function nodeRequire() {
+        if (typeof require === 'function') return require;
+        if (window.cep_node && typeof window.cep_node.require === 'function') return window.cep_node.require;
+        return null;
+    }
+
     function pickFileModern(opts, callback) {
-        if (typeof require !== 'function') return callback(null, 'Node.js가 비활성화되어 있습니다. (manifest를 확인하세요)');
+        var req = nodeRequire();
+        if (!req) return callback(null, 'Node.js를 사용할 수 없습니다. After Effects를 다시 시작해 주세요.');
 
         var q = function (s) { return String(s).replace(/'/g, "''"); }; // PowerShell 문자열 이스케이프
         var dir = q((opts.initialPath || '').replace(/[\\/][^\\/]*$/, ''));
@@ -629,8 +649,8 @@
         ].join('\n');
 
         // 따옴표·한글 문제 없게 UTF-16LE Base64로 전달
-        var encoded = require('buffer').Buffer.from(ps, 'utf16le').toString('base64');
-        require('child_process').execFile(
+        var encoded = req('buffer').Buffer.from(ps, 'utf16le').toString('base64');
+        req('child_process').execFile(
             'powershell.exe',
             ['-NoProfile', '-NonInteractive', '-STA', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', encoded],
             { windowsHide: true, encoding: 'utf8' },
@@ -680,32 +700,24 @@
         b.fontSize = draft.fontSize;
         saveAndNotify();
         renderList();
-        $('saveState').textContent = '자동 저장됨 ' + timeText(Date.now());
+        markDirty(false);
+        flash('저장되었습니다.');
     }
+    $('btnUpdate').onclick = saveForm;
 
-    var filling = false;   // fillForm 중에는 저장하지 않음
-    var saveTimer = null;
+    // 저장하지 않은 변경이 있으면 머리에 표시
+    var filling = false;   // fillForm 중에는 변경 표시 안 함
+    function markDirty(on) {
+        $('saveState').textContent = on ? '저장하지 않은 변경 있음' : '';
+        $('btnUpdate').classList.toggle('dirty', !!on);
+    }
     function scheduleSave() {
         if (filling || selectedId === PANEL || !find(selectedId)) return;
-        $('saveState').textContent = '저장 중…';
-        clearTimeout(saveTimer);
-        saveTimer = setTimeout(saveForm, 400);
+        markDirty(true);
     }
 
-    // 되돌리기: 이 버튼을 선택했을 때 상태로 복원
-    var original = null;
-    $('btnReset').onclick = function () {
-        if (!original) return;
-        clearTimeout(saveTimer);
-        config = Store.load();
-        for (var i = 0; i < config.buttons.length; i++) {
-            if (config.buttons[i].id === original.id) config.buttons[i] = JSON.parse(JSON.stringify(original));
-        }
-        saveAndNotify();
-        renderList();
-        fillForm();
-        flash('선택했을 때 상태로 되돌렸습니다.');
-    };
+    // 되돌리기: 마지막으로 저장한 상태로 폼을 다시 채움
+    $('btnReset').onclick = function () { fillForm(); flash('변경 사항을 취소했습니다.'); };
     $('btnRemove').onclick = function () { removeButton(selectedId); };
 
     // 코드 입력란에서 Tab 키 → 들여쓰기
@@ -742,7 +754,7 @@
         };
         config.buttons.push(b);
         saveAndNotify();
-        delete collapsed[MINE];
+        delete collapsed[isExpr ? 'mine:expression' : 'mine:script'];
         select(b.id);
         $('fDisplay').focus();
     }

@@ -161,7 +161,7 @@ fieldset.grow { flex: 1; }
 
 /* ---------- 타입 선택 ---------- */
 #chooser {
-    position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55);
+    position: fixed; inset: 0; z-index: 100; background: rgba(0, 0, 0, 0.55);
     display: flex; align-items: center; justify-content: center;
 }
 .chooser-box { background: var(--side); border: 1px solid var(--line); border-radius: 4px; padding: 24px 28px; text-align: center; }
@@ -229,7 +229,7 @@ input[type=color]:disabled { opacity: 0.3; cursor: default; }
 
 /* ---------- 아이콘 검색 팝업 ---------- */
 #iconPicker {
-    position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55);
+    position: fixed; inset: 0; z-index: 100; background: rgba(0, 0, 0, 0.55);
     display: flex; align-items: center; justify-content: center;
 }
 .picker-box {
@@ -404,3 +404,10 @@ textarea[readonly] { color: var(--muted); }
 }
 .tip-bubble.empty { color: var(--muted); }
 #form .actions { padding: 12px 16px 16px; }
+
+/* 버튼 글자는 줄바꿈 없이, 메시지는 한 줄 말줄임 */
+button { white-space: nowrap; }
+.actions button { flex-shrink: 0; }
+#msg { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#btnUpdate.dirty { box-shadow: 0 0 0 2px rgba(74, 158, 255, 0.35); }
+#saveState { color: #e0b15c; }
