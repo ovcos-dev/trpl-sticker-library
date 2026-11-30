@@ -1,4 +1,3 @@
-[README.md](https://github.com/user-attachments/files/33378261/README.md)
 # TRPL Sticker
 
 After Effects용 스크립트 독(Dock) 패널입니다.
