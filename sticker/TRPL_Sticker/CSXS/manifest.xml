@@ -32,7 +32,7 @@
                 </Lifecycle>
                 <UI>
                     <Type>Panel</Type>
-                    <Menu>TRPL Sticker_v1.0</Menu>
+                    <Menu>TRPL Sticker</Menu>
                     <Geometry>
                         <Size><Height>600</Height><Width>340</Width></Size>
                         <MinSize><Height>100</Height><Width>80</Width></MinSize>

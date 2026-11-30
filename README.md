@@ -60,7 +60,7 @@ C:\Users\<사용자명>\AppData\Roaming\Adobe\CEP\extensions\
 ### 3. 패널 열기
 
 1. After Effects를 실행합니다.
-2. **창(Window) > 확장(Extensions) > TRPL Sticker_v1.0** 을 선택합니다.
+2. **창(Window) > 확장(Extensions) > TRPL Sticker** 을 선택합니다.
 3. 원하는 위치에 패널을 도킹합니다.
 
 ---

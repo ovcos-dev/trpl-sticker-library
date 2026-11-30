@@ -331,7 +331,7 @@ linear(t, 0, loopTime, w1, w2);
 1. `TRPL_Sticker.zip`을 내려받아 압축을 풉니다.
 2. 폴더 안의 `enable_debug_mode.reg`를 실행합니다. (서명되지 않은 CEP 확장 허용, 최초 1회)
 3. AE를 완전히 종료하고 `TRPL_Sticker` 폴더를 `%APPDATA%\Adobe\CEP\extensions\`에 복사합니다.
-4. AE에서 **Window > Extensions > TRPL Sticker_v1.0**을 엽니다.
+4. AE에서 **Window > Extensions > TRPL Sticker**를 엽니다.
 
 버튼 구성·아이콘·내려받은 스크립트는 `%APPDATA%\TRPL_Sticker\`에 저장되므로, 새 버전으로 업데이트해도 유지됩니다.
 

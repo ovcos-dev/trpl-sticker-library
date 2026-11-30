@@ -2,6 +2,9 @@
 
 ## v1.0.4 (2026-11-30)
 
+### 이름
+- 확장 메뉴·패널 이름을 `TRPL Sticker_v1.0`에서 `TRPL Sticker`로 변경 (After Effects 재시작 후 반영)
+
 ### 설정 창
 - 목록 구성 변경: 패널 설정 / Github (Script · Expression) / Add Script / Add Expression
 - 자동 저장 대신 **저장** 버튼으로 반영합니다. 저장하지 않은 변경이 있으면 위쪽에 표시되고, **되돌리기**는 마지막 저장 상태로 돌립니다.
