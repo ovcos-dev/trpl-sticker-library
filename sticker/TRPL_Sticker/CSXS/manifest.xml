@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<ExtensionManifest xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" ExtensionBundleId="com.trpl.sticker" ExtensionBundleVersion="1.0.3" Version="12.0">
+<ExtensionManifest xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" ExtensionBundleId="com.trpl.sticker" ExtensionBundleVersion="1.0.4" Version="12.0">
     <ExtensionList>
-        <Extension Id="com.trpl.sticker.panel" Version="1.0.3"/>
-        <Extension Id="com.trpl.sticker.settings" Version="1.0.3"/>
+        <Extension Id="com.trpl.sticker.panel" Version="1.0.4"/>
+        <Extension Id="com.trpl.sticker.settings" Version="1.0.4"/>
     </ExtensionList>
     <ExecutionEnvironment>
         <HostList>
