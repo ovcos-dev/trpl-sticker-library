@@ -1,12 +1,12 @@
 # TRPL Sticker — After Effects 스크립트 독과 수록 스크립트 정리
 
-After Effects에서 자주 쓰는 스크립트와 익스프레션을 **아이콘 버튼 하나로 실행**하기 위해 만든 CEP 패널 `TRPL Sticker`와, GitHub 저장소(`ovcos-dev/trpl-sticker-library`)로 배포 중인 스크립트 15개·익스프레션 2개를 정리했습니다.
+After Effects에서 자주 쓰는 스크립트와 익스프레션을 **아이콘 버튼 하나로 실행**하기 위해 만든 CEP 패널 `TRPL Sticker`와, GitHub 저장소(`ovcos-dev/trpl-sticker-library`)로 배포 중인 스크립트 16개·익스프레션 2개를 정리했습니다.
 
 | 구분 | 내용 |
 |---|---|
 | 지원 환경 | Windows 10/11, After Effects 2025(25.0) 이상, CEP 12 |
 | 다운로드 | [TRPL_Sticker.zip 최신 버전](https://github.com/ovcos-dev/trpl-sticker-library/releases/latest/download/TRPL_Sticker.zip) |
-| 수록 스크립트 | 저장소 `scripts/` 15개, `expressions/` 2개 |
+| 수록 스크립트 | 저장소 `scripts/` 16개, `expressions/` 2개 |
 | 되돌리기 | 모든 실행은 **Ctrl+Z 한 번**으로 원복 |
 
 ---
@@ -113,6 +113,7 @@ After Effects에서 자주 쓰는 스크립트와 익스프레션을 **아이콘
 | 11_fake_mono_spacer | 숫자 폭을 고정해 모노스페이스처럼 표시 | 텍스트 레이어 |
 | 12_OffsetToStroke | Offset Paths를 같은 두께의 Stroke로 변환 | Shape 레이어 |
 | 13_Ease_Copy / 14_Ease_Paste | 키프레임 이징 복사·붙여넣기 | 키프레임 |
+| 15_SRT2TXT | SRT 자막 파일을 줄별 텍스트 레이어로 배치 | 컴프 (활성화) |
 | loopOut_cycle (Expression) | `loopOut("cycle")` 적용 | 속성 |
 | Wiggle_Loop (Expression) | 3초마다 이어지는 반복 wiggle | 속성 |
 
@@ -296,6 +297,19 @@ After Effects에서 자주 쓰는 스크립트와 익스프레션을 **아이콘
 ![붙여넣기 후 — Linear 레이어 키도 이징 키로 변경](img/52_ease_after.jpg)
 
 ![키프레임 개수가 다를 때의 경고](img/53_ease_mismatch.jpg)
+
+### 15_SRT2TXT
+
+- **개발 이유**: SRT 자막(가사) 파일의 타이밍대로 텍스트 레이어를 하나씩 만들고 배치하는 반복 작업을 줄이기 위해 만들었습니다.
+- **사용법**
+  1. 텍스트를 넣을 컴프를 열어 활성화
+  2. `15_SRT2TXT` 실행 → SRT 파일 선택
+- **동작 방식**
+  - 자막 한 줄(블록)마다 텍스트 레이어를 1개씩 만들고, 레이어 시작·끝을 SRT의 시작·끝 시간에 맞춥니다.
+  - 여러 줄 자막은 한 레이어 안에서 줄바꿈으로 유지합니다.
+  - 글자 크기 64, 흰색, 가운데 정렬, 위치 (960, 900)으로 만들고 앞뒤 0.3초 페이드 인/아웃 키를 넣습니다. (자막 길이가 짧으면 페이드 길이를 자동으로 줄임)
+  - SRT 파일은 UTF-8로 읽습니다. 자막을 찾지 못하면 형식·인코딩 확인 안내를 띄웁니다.
+  - 생성 전체가 Undo 1회로 되돌려집니다.
 
 ### Expression: loopOut_cycle
 
