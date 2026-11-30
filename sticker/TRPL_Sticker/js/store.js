@@ -36,8 +36,23 @@ var Store = (function () {
     }
 
     // 버튼 배경 기본값. 예전 기본값(#1e1e1e, #30302e)이 저장된 버튼도 새 기본값으로 표시
+    // Expression 버튼은 기본값일 때 파란 톤으로 구분 (사용자가 직접 지정한 색은 그대로)
     var DEFAULT_BG = '#2e2e2e';
-    function bgOf(c) { var l = c ? c.toLowerCase() : ''; return (!l || l === '#1e1e1e' || l === '#30302e') ? DEFAULT_BG : c; }
+    var EXPR_BG = '#2a3340', EXPR_FG = '#9cc8ff';
+    var BG_DEFAULTS = ['#1e1e1e', '#30302e', DEFAULT_BG, EXPR_BG];
+    function bgOf(c, type) {
+        var l = c ? c.toLowerCase() : '';
+        var isDefault = !l;
+        for (var i = 0; i < BG_DEFAULTS.length; i++) if (l === BG_DEFAULTS[i]) isDefault = true;
+        if (!isDefault) return c;
+        return type === 'expression' ? EXPR_BG : DEFAULT_BG;
+    }
+    // 아이콘·글자색: Expression 버튼이 기본값(비어 있음/흰색)이면 파란 글자. fallback = 그 외 기본값
+    function fgOf(c, type, fallback) {
+        var l = c ? c.toLowerCase() : '';
+        if (type === 'expression' && (!l || l === '#ffffff' || l === EXPR_FG)) return EXPR_FG;
+        return c || fallback;
+    }
 
     // 패널 공통 크기 (버튼별 iconScale / fontSize 가 null·없으면 이 값 사용)
     var DEFAULT_SETTINGS = { buttonSize: 64, iconScale: 60, fontSize: 15 };
@@ -247,6 +262,6 @@ var Store = (function () {
         load: load, save: save, readText: readText, dir: dir,
         DEFAULT_SETTINGS: DEFAULT_SETTINGS, RANGES: RANGES, sizeOf: sizeOf, DEFAULT_REPO: DEFAULT_REPO,
         renderIcon: renderIcon, copyIcon: copyIcon, saveIconSvg: saveIconSvg, absPath: absPath,
-        exportDefaults: exportDefaults, DEFAULT_BG: DEFAULT_BG, bgOf: bgOf
+        exportDefaults: exportDefaults, DEFAULT_BG: DEFAULT_BG, bgOf: bgOf, fgOf: fgOf
     };
 })();

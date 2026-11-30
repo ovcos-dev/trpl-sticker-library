@@ -276,9 +276,9 @@
 
         draft = {
             icon: b.icon || '',
-            bgColor: Store.bgOf(b.bgColor),
+            bgColor: Store.bgOf(b.bgColor, b.type),
             btnColor: b.btnColor || '',
-            secondaryColor: b.secondaryColor || '#ffffff',
+            secondaryColor: Store.fgOf(b.secondaryColor, b.type, '#ffffff'),
             iconScale: typeof b.iconScale === 'number' ? b.iconScale : null, // null = 공통값
             fontSize: typeof b.fontSize === 'number' ? b.fontSize : null
         };
@@ -500,9 +500,9 @@
         el = el || document.createElement('div');
         el.innerHTML = '';
         el.className = 'dock-btn';
-        el.style.background = Store.bgOf(b.bgColor);
+        el.style.background = Store.bgOf(b.bgColor, b.type);
         el.style.borderColor = b.btnColor || 'transparent';
-        el.style.color = b.secondaryColor || '#ffffff';
+        el.style.color = Store.fgOf(b.secondaryColor, b.type, '#ffffff');
         el.style.setProperty('--btn-size', size.buttonSize + 'px');
         el.style.setProperty('--icon-scale', size.iconScale + '%');
         el.style.setProperty('--font-size', size.fontSize + 'px');
@@ -518,7 +518,9 @@
     }
 
     function renderPreview() {
+        var cur = find(selectedId);
         var b = {
+            type: cur ? cur.type : '',
             icon: draft.icon, bgColor: draft.bgColor, btnColor: draft.btnColor, secondaryColor: draft.secondaryColor,
             displayName: $('fDisplay').value, iconScale: draft.iconScale, fontSize: draft.fontSize
         };

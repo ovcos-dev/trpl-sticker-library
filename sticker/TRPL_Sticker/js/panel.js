@@ -88,9 +88,9 @@
         var el = document.createElement('div');
         el.className = 'dock-btn';
         el.title = editMode ? '' : (btn.helptip || btn.name || '');
-        el.style.background = Store.bgOf(btn.bgColor);
+        el.style.background = Store.bgOf(btn.bgColor, btn.type);
         if (btn.btnColor) el.style.borderColor = btn.btnColor;
-        el.style.color = btn.secondaryColor || '';
+        el.style.color = Store.fgOf(btn.secondaryColor, btn.type, '');
         var size = Store.sizeOf(config, btn);
         el.style.setProperty('--icon-scale', size.iconScale + '%');
         el.style.setProperty('--font-size', size.fontSize + 'px');
