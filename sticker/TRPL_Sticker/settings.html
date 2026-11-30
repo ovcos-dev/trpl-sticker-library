@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>TRPL Sticker_v1.0 Settings</title>
+<link rel="stylesheet" href="css/settings.css">
+</head>
+<body>
+    <!-- 왼쪽: 목록 -->
+    <aside id="side">
+        <h1>TRPL Sticker_v1.0</h1>
+        <div class="search">
+            <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+            <input id="search" type="text" placeholder="스크립트 검색">
+        </div>
+        <div id="list"></div>
+    </aside>
+
+    <!-- 오른쪽: 상세 편집 -->
+    <main id="detail">
+        <div id="empty">왼쪽 목록에서 항목을 선택하거나 <b>+</b> 버튼으로 새 항목을 추가하세요.</div>
+
+        <!-- 패널 공통 설정 -->
+        <section id="panelView" hidden>
+            <h2>Panel Settings</h2>
+            <p class="muted">모든 버튼에 공통으로 적용되는 크기입니다. 변경 사항은 패널에 즉시 반영됩니다.<br>
+                아이콘 및 폰트 크기는 각 버튼 설정에서 개별 지정할 수 있습니다.</p>
+            <div class="sizes">
+                <div class="size-row" data-key="buttonSize" data-scope="panel">
+                    <span class="label">버튼 크기</span>
+                    <input type="range"><input type="number" class="num"><span class="unit"></span>
+                </div>
+                <div class="size-row" data-key="iconScale" data-scope="panel">
+                    <span class="label">아이콘 크기</span>
+                    <input type="range"><input type="number" class="num"><span class="unit"></span>
+                </div>
+                <div class="size-row" data-key="fontSize" data-scope="panel">
+                    <span class="label">폰트 크기</span>
+                    <input type="range"><input type="number" class="num"><span class="unit"></span>
+                </div>
+            </div>
+            <div class="preview-box">
+                <span class="label">미리보기</span>
+                <div class="preview-bg" id="panelPreview"></div>
+            </div>
+            <div class="actions">
+                <button type="button" id="btnPanelDefault">기본값으로</button>
+                <span id="panelMsg"></span>
+            </div>
+            <hr>
+            <h2>업데이트</h2>
+            <p class="muted" id="updInfo"></p>
+            <label class="toggle">
+                <input id="fAutoUpd" type="checkbox"><i></i>
+                <span>자동 업데이트</span>
+            </label>
+            <p class="muted">켜면 After Effects를 실행할 때 새 버전을 자동으로 설치합니다. 끄면 새 버전이 있을 때 패널에 알림만 표시하고, 알림이나 아래 버튼을 눌러 설치합니다.</p>
+            <div class="row">
+                <button type="button" id="btnUpdCheck" class="plain-btn">지금 확인</button>
+                <span id="updMsg" class="muted"></span>
+            </div>
+            <hr>
+            <h2>TRPL Online Script</h2>
+            <p class="muted">GitHub 공개 저장소의 <b>scripts</b> 폴더(.jsx / .jsxbin)와 <b>expressions</b> 폴더(.js / .txt)를 목록으로 불러옵니다. (main 브랜치)</p>
+            <div class="row repo-row">
+                <fieldset><legend>GitHub 저장소</legend><input id="fRepo" type="text" placeholder="사용자명/저장소명"></fieldset>
+                <button type="button" id="btnRepoSave" class="plain-btn">저장</button>
+                <span id="repoMsg"></span>
+            </div>
+            <!-- 관리자용: %APPDATA%\TRPL_Sticker\admin(.txt) 파일이 있는 PC에서만 표시 -->
+            <div id="adminBox" hidden>
+            <hr>
+            <h2>배포 기본값 (관리자용)</h2>
+            <p class="muted">현재 구성 중 <b>TRPL Online Script 버튼</b>(아이콘·색상·크기 포함)과 패널 설정을 확장 폴더의 <b>defaults</b> 폴더에 저장합니다.<br>
+                직접 작성한 Script / Expression 버튼과 내 PC에 연결한 스크립트는 포함되지 않습니다.<br>
+                이 확장 폴더를 그대로 배포하면, 처음 설치한 사용자는 이 구성으로 시작합니다. (기존 사용자의 구성은 바뀌지 않습니다.)</p>
+            <div class="row">
+                <button type="button" id="btnExportDefaults" class="plain-btn">현재 구성을 배포 기본값으로 저장</button>
+            </div>
+            <div id="exportMsg" class="export-msg" hidden></div>
+            </div>
+        </section>
+
+        <form id="form" hidden autocomplete="off">
+            <div class="row">
+                <fieldset><legend>표시 이름</legend><input id="fDisplay" type="text"></fieldset>
+                <fieldset><legend id="lName">스크립트 이름</legend><input id="fName" type="text"></fieldset>
+            </div>
+            <hr>
+
+            <div class="row icon-row">
+                <span class="label">아이콘</span>
+                <span id="iconThumb" class="icon-thumb"></span>
+                <button type="button" class="icon-btn" id="btnIconFile" title="파일에서 선택 (svg / png)">
+                    <svg viewBox="0 0 24 24"><path d="M10 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-8l-2-2z" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+                </button>
+                <button type="button" class="icon-btn" id="btnIconSearch" title="아이콘 검색 (Iconify)">
+                    <svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15 15l6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                </button>
+                <button type="button" class="icon-btn" id="btnIconClear" title="아이콘 제거">
+                    <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                </button>
+            </div>
+            <hr>
+
+            <div class="row style-row">
+                <div class="colors">
+                    <div class="color-row">
+                        <span class="label">배경색</span>
+                        <input type="color" id="cBg"><input type="text" id="hBg" class="hex" maxlength="7">
+                        <label class="chk"><input type="checkbox" id="tBg">투명</label>
+                    </div>
+                    <div class="color-row">
+                        <span class="label">테두리색</span>
+                        <input type="color" id="cBtn"><input type="text" id="hBtn" class="hex" maxlength="7">
+                        <label class="chk"><input type="checkbox" id="tBtn">기본</label>
+                    </div>
+                    <div class="color-row">
+                        <span class="label">아이콘·글자색</span>
+                        <input type="color" id="cSec"><input type="text" id="hSec" class="hex" maxlength="7">
+                    </div>
+                </div>
+                <div class="preview-box">
+                    <span class="label">미리보기</span>
+                    <div class="preview-bg"><div id="preview" class="dock-btn"></div></div>
+                </div>
+            </div>
+            <div class="sizes">
+                <div class="size-row" data-key="iconScale" data-scope="button">
+                    <span class="label">아이콘 크기</span>
+                    <input type="range"><input type="number" class="num"><span class="unit"></span>
+                    <label class="chk"><input type="checkbox" class="common">공통값 사용</label>
+                </div>
+                <div class="size-row" data-key="fontSize" data-scope="button">
+                    <span class="label">폰트 크기</span>
+                    <input type="range"><input type="number" class="num"><span class="unit"></span>
+                    <label class="chk"><input type="checkbox" class="common">공통값 사용</label>
+                </div>
+            </div>
+            <hr>
+
+            <div id="onlineInfo" class="online-info" hidden></div>
+
+            <div class="row link-row" id="linkRow">
+                <label class="toggle">
+                    <span>파일 연결</span>
+                    <input id="fLink" type="checkbox"><i></i>
+                </label>
+                <button type="button" class="icon-btn" id="btnPick" title="파일 선택">
+                    <svg viewBox="0 0 24 24"><path d="M10 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-8l-2-2z" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+                </button>
+                <span id="fPath" class="path"></span>
+            </div>
+
+            <fieldset class="grow" id="codeBox"><legend id="lCode">스크립트</legend><textarea id="fCode" spellcheck="false"></textarea></fieldset>
+            <fieldset><legend>설명</legend><textarea id="fDesc" rows="3"></textarea></fieldset>
+            <fieldset><legend>도움말 (마우스를 올리면 표시)</legend><textarea id="fHelp" rows="3"></textarea></fieldset>
+
+            <div class="actions">
+                <button type="button" id="btnUpdate">저장</button>
+                <button type="button" id="btnReset">되돌리기</button>
+                <button type="button" id="btnRemove" class="danger">삭제</button>
+                <span id="msg"></span>
+            </div>
+        </form>
+    </main>
+
+    <!-- 타입 선택 (패널의 + 버튼) -->
+    <div id="chooser" hidden>
+        <div class="chooser-box">
+            <h2>추가할 버튼 유형을 선택하세요.</h2>
+            <div class="choices">
+                <button type="button" data-type="script"><b>Script</b><small>스크립트 실행 (코드 입력 또는 .jsx 파일 연결)</small></button>
+                <button type="button" data-type="expression"><b>Expression</b><small>선택한 속성에 익스프레션 적용</small></button>
+            </div>
+            <button type="button" id="chooserCancel" class="link">취소</button>
+        </div>
+    </div>
+
+    <!-- 아이콘 검색 (Iconify) -->
+    <div id="iconPicker" hidden>
+        <div class="picker-box">
+            <div class="picker-head">
+                <input id="icQuery" type="text" placeholder="영문 검색어 (예: arrow, layer, camera)">
+                <select id="icSet"></select>
+                <button type="button" id="icGo">검색</button>
+                <button type="button" id="icClose" class="link">닫기</button>
+            </div>
+            <div id="icResults"></div>
+            <div class="picker-foot">
+                <span id="icStatus" class="muted">아이콘 출처: Iconify (오픈소스 아이콘이며, 세트별 라이선스가 적용됩니다.)</span>
+                <button type="button" id="icMore" hidden>더 보기</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="lib/CSInterface.js"></script>
+    <script src="js/store.js"></script>
+    <script src="js/events.js"></script>
+    <script src="js/iconify.js"></script>
+    <script src="js/online.js"></script>
+    <script src="js/updater.js"></script>
+    <script src="js/settings.js"></script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<ExtensionManifest xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" ExtensionBundleId="com.trpl.sticker" ExtensionBundleVersion="1.0.2" Version="12.0">
+    <ExtensionList>
+        <Extension Id="com.trpl.sticker.panel" Version="1.0.2"/>
+        <Extension Id="com.trpl.sticker.settings" Version="1.0.2"/>
+    </ExtensionList>
+    <ExecutionEnvironment>
+        <HostList>
+            <Host Name="AEFT" Version="[25.0,99.9]"/>
+        </HostList>
+        <LocaleList>
+            <Locale Code="All"/>
+        </LocaleList>
+        <RequiredRuntimeList>
+            <RequiredRuntime Name="CSXS" Version="12.0"/>
+        </RequiredRuntimeList>
+    </ExecutionEnvironment>
+    <DispatchInfoList>
+        <!-- 메인 독 패널 -->
+        <Extension Id="com.trpl.sticker.panel">
+            <DispatchInfo>
+                <Resources>
+                    <MainPath>./index.html</MainPath>
+                    <ScriptPath>./host/host.jsx</ScriptPath>
+                    <!-- 자동 업데이트(내려받기·압축 해제)에 Node.js 사용 -->
+                    <CEFCommandLine>
+                        <Parameter>--enable-nodejs</Parameter>
+                    </CEFCommandLine>
+                </Resources>
+                <Lifecycle>
+                    <AutoVisible>true</AutoVisible>
+                </Lifecycle>
+                <UI>
+                    <Type>Panel</Type>
+                    <Menu>TRPL Sticker_v1.0</Menu>
+                    <Geometry>
+                        <Size><Height>600</Height><Width>340</Width></Size>
+                        <MinSize><Height>100</Height><Width>80</Width></MinSize>
+                    </Geometry>
+                </UI>
+            </DispatchInfo>
+        </Extension>
+        <!-- 설정 창 (별도 창, Modeless) -->
+        <Extension Id="com.trpl.sticker.settings">
+            <DispatchInfo>
+                <Resources>
+                    <MainPath>./settings.html</MainPath>
+                    <ScriptPath>./host/host.jsx</ScriptPath>
+                    <CEFCommandLine>
+                        <Parameter>--enable-nodejs</Parameter>
+                    </CEFCommandLine>
+                </Resources>
+                <Lifecycle>
+                    <AutoVisible>true</AutoVisible>
+                </Lifecycle>
+                <UI>
+                    <Type>Modeless</Type>
+                    <Geometry>
+                        <Size><Height>700</Height><Width>1000</Width></Size>
+                        <!-- 최소·최대 크기가 다르면 마우스로 크기 조절 가능 (CEP Cookbook) -->
+                        <MinSize><Height>500</Height><Width>760</Width></MinSize>
+                        <MaxSize><Height>1600</Height><Width>2560</Width></MaxSize>
+                    </Geometry>
+                </UI>
+            </DispatchInfo>
+        </Extension>
+    </DispatchInfoList>
+</ExtensionManifest>

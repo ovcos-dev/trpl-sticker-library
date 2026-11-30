@@ -1,0 +1,106 @@
+* { box-sizing: border-box; }
+
+/* 크기 값은 panel.js가 config.settings / 버튼별 값으로 덮어씀 */
+:root {
+    --btn-size: 64px;
+    /* Claude 스타일 색상 */
+    --bg: #262624; --surface: #30302e; --surface-hover: #3a3a37;
+    --line: #4a4945; --text: #f5f4ef; --muted: #a3a097;
+    --accent: #d97757; --danger: #e5726f;
+}
+.dock-btn { --icon-scale: 60%; --font-size: 15px; }
+
+html, body {
+    margin: 0; height: 100%;
+    background: var(--bg); color: var(--text);
+    font-family: "Segoe UI", sans-serif; font-size: 12px;
+    user-select: none;
+    overflow: hidden; /* 패널이 작아져도 바깥 스크롤바 없음 */
+}
+
+body { display: flex; flex-direction: column; }
+
+/* 버튼 그리드 */
+#grid {
+    flex: 1; min-height: 0; overflow-y: auto;
+    display: grid; grid-template-columns: repeat(auto-fill, var(--btn-size));
+    gap: 6px; padding: 8px; align-content: start;
+    scrollbar-width: none;           /* 스크롤바만 숨김 (휠·터치패드 스크롤은 유지) */
+}
+#grid::-webkit-scrollbar { display: none; }
+
+.dock-btn {
+    position: relative;
+    width: var(--btn-size); height: var(--btn-size);
+    display: flex; align-items: center; justify-content: center;
+    background: var(--surface); border: 1px solid transparent; border-radius: 8px;
+    color: var(--text);
+    cursor: pointer; overflow: hidden;
+    transition: border-color 0.12s, background-color 0.12s, transform 0.05s;
+}
+.dock-btn:hover { border-color: var(--accent); }
+.dock-btn:active { transform: scale(0.95); }
+
+.dock-btn .label {
+    width: 100%; height: 100%;
+    display: flex; align-items: center; justify-content: center;
+    pointer-events: none;
+}
+.dock-btn.text .label {
+    padding: 4px; text-align: center;
+    font-weight: 700; font-size: var(--font-size); line-height: 1.1;
+    word-break: break-all;
+}
+.dock-btn svg, .dock-btn img { width: var(--icon-scale); height: var(--icon-scale); object-fit: contain; }
+.dock-btn svg { fill: currentColor; }
+
+/* 편집 모드 */
+.edit-mode .dock-btn { cursor: grab; border-style: dashed; border-color: var(--line); }
+.edit-mode .dock-btn:active { transform: none; }
+.edit-badge {
+    position: absolute; width: 16px; height: 16px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; line-height: 1; border-radius: 3px;
+    background: rgba(0, 0, 0, 0.4); color: var(--text);
+    cursor: pointer; transition: background 0.1s;
+}
+.edit-badge.del { left: 2px; bottom: 2px; }
+.edit-badge.del:hover { background: var(--danger); color: #fff; }
+.dock-btn.dragging { opacity: 0.35; }
+.dock-btn.drop-before { box-shadow: -3px 0 0 var(--accent); }
+.dock-btn.drop-after  { box-shadow: 3px 0 0 var(--accent); }
+.add-btn {
+    font-size: calc(var(--btn-size) * 0.5); font-weight: 300; color: var(--muted);
+    background: transparent !important; border: 1px dashed var(--line) !important;
+    cursor: pointer !important;
+}
+.add-btn:hover { color: var(--accent); border-color: var(--accent) !important; }
+
+/* '+' : 평소엔 마우스를 올렸을 때만 반투명 표시 */
+.add-btn.ghost { opacity: 0; transition: opacity 0.15s; }
+body:hover .add-btn.ghost { opacity: 0.45; }
+body:hover .add-btn.ghost:hover { opacity: 1; }
+
+/* 오류 말풍선 */
+#toast {
+    position: fixed; left: 8px; right: 8px; bottom: 8px;
+    padding: 8px 10px; border-radius: 8px;
+    background: #3b2523; border: 1px solid var(--danger); color: #f6d3cf;
+    font-size: 11px; line-height: 1.4; word-break: break-all;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    opacity: 0; transform: translateY(6px); pointer-events: none;
+    transition: opacity 0.2s, transform 0.2s;
+    cursor: pointer;
+}
+#toast.show { opacity: 1; transform: none; pointer-events: auto; }
+
+/* 안내 말풍선 (업데이트 알림) */
+#toast.info { background: var(--surface); border-color: var(--line); color: var(--text); }
+
+/* GitHub 업데이트 있음 표시 */
+.upd-dot {
+    position: absolute; top: 4px; right: 4px;
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--accent); box-shadow: 0 0 0 2px var(--surface);
+    pointer-events: none;
+}
