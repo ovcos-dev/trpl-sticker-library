@@ -229,12 +229,26 @@
     function fillForm() {
         var isPanel = selectedId === PANEL;
         $('panelView').hidden = !isPanel;
-        if (isPanel) { $('empty').hidden = $('form').hidden = true; fillPanelView(); return; }
+        if (isPanel) { $('empty').hidden = $('form').hidden = true; $('detail').classList.remove('insp'); fillPanelView(); return; }
 
         var b = find(selectedId);
         $('empty').hidden = !!b;
         $('form').hidden = !b;
+        $('detail').classList.toggle('insp', !!b);
         if (!b) return;
+        filling = true;
+        clearTimeout(saveTimer);
+        if (!original || original.id !== b.id) original = JSON.parse(JSON.stringify(b));
+        $('saveState').textContent = '';
+        $('hTitle').textContent = b.displayName || b.name || '';
+        var tags = [b.source === 'online' ? 'Online' : '내 스크립트', b.type === 'expression' ? 'Expression' : b.type === 'file' ? '파일 연결' : 'Script'];
+        $('hTags').innerHTML = '';
+        tags.forEach(function (t) {
+            var tg = document.createElement('span');
+            tg.className = 'tag' + (t === 'Expression' ? ' expr' : '');
+            tg.textContent = t;
+            $('hTags').appendChild(tg);
+        });
 
         var isExpr = b.type === 'expression';
         $('fDisplay').value = b.displayName || '';
@@ -270,7 +284,9 @@
         };
         fillColors();
         fillSizes('button');
+        renderPresets();
         renderPreview();
+        filling = false;
     }
 
     // ---------- 크기 (슬라이더 + 숫자) ----------
@@ -517,9 +533,46 @@
         thumb.innerHTML = '';
         if (!Store.renderIcon(thumb, draft.icon)) thumb.textContent = '없음';
         $('btnIconClear').disabled = !draft.icon;
+        $('iconName').textContent = draft.icon ? draft.icon.replace(/^.*[\\/]/, '').replace(/\.(svg|png)$/i, '') : '';
+
+        // 마우스 오버 미리보기: 패널 버튼 + 도움말 말풍선
+        makeBtnEl(b, Store.sizeOf(config, b), $('tipBtn'));
+        var help = $('fHelp').value.trim();
+        $('tipText').textContent = help || '(도움말 없음 · 이름이 표시됩니다: ' + ($('fName').value || b.displayName) + ')';
+        $('tipText').classList.toggle('empty', !help);
+        $('hTitle').textContent = $('fDisplay').value || $('fName').value;
+        renderPresets();
+        scheduleSave();
+    }
+
+    // 색 프리셋 (한 번 클릭으로 적용)
+    var PRESETS = {
+        bgColor: ['#2e2e2e', '#3a3a3a', '#4a3b2a', '#2a4a3a', '#2a3a4a', '#3d2a40', '#4a2a2e', '#45401f', '#1f3f45'],
+        secondaryColor: ['#ffffff', '#c8c8c8', '#9cc8ff', '#ffd27a', '#9fe870', '#ff9b8a']
+    };
+    function renderPresets() {
+        Array.prototype.forEach.call(document.querySelectorAll('.presets'), function (box) {
+            var key = box.getAttribute('data-key');
+            box.innerHTML = '';
+            PRESETS[key].forEach(function (c) {
+                var sw = document.createElement('button');
+                sw.type = 'button';
+                sw.className = 'sw' + ((draft[key] || '').toLowerCase() === c ? ' on' : '');
+                sw.style.background = c;
+                sw.title = c;
+                sw.onclick = function () {
+                    draft[key] = c;
+                    fillColors();
+                    renderPresets();
+                    renderPreview();
+                };
+                box.appendChild(sw);
+            });
+        });
     }
 
     $('fDisplay').oninput = renderPreview;
+    ['fName', 'fHelp', 'fDesc', 'fCode'].forEach(function (id) { $(id).oninput = renderPreview; });
 
     $('btnIconFile').onclick = function () {
         var btn = $('btnIconFile');
@@ -549,6 +602,7 @@
         $('btnPick').disabled = !linked;
         $('fPath').textContent = linked ? (draftPath || '파일을 선택하세요.') : '';
         $('codeBox').hidden = linked;
+        scheduleSave();
     }
 
     $('fLink').onchange = updateLinkUI;
@@ -604,7 +658,8 @@
         });
     };
 
-    $('btnUpdate').onclick = function () {
+    // 폼 값 → 버튼에 저장 (바꾸면 자동 저장)
+    function saveForm() {
         config = Store.load(); // 패널에서 바뀐 내용(순서 등) 덮어쓰기 방지
         var b = find(selectedId);
         if (!b) return;
@@ -625,10 +680,32 @@
         b.fontSize = draft.fontSize;
         saveAndNotify();
         renderList();
-        flash('저장되었습니다.');
-    };
+        $('saveState').textContent = '자동 저장됨 ' + timeText(Date.now());
+    }
 
-    $('btnReset').onclick = function () { fillForm(); flash('변경 사항을 취소했습니다.'); };
+    var filling = false;   // fillForm 중에는 저장하지 않음
+    var saveTimer = null;
+    function scheduleSave() {
+        if (filling || selectedId === PANEL || !find(selectedId)) return;
+        $('saveState').textContent = '저장 중…';
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(saveForm, 400);
+    }
+
+    // 되돌리기: 이 버튼을 선택했을 때 상태로 복원
+    var original = null;
+    $('btnReset').onclick = function () {
+        if (!original) return;
+        clearTimeout(saveTimer);
+        config = Store.load();
+        for (var i = 0; i < config.buttons.length; i++) {
+            if (config.buttons[i].id === original.id) config.buttons[i] = JSON.parse(JSON.stringify(original));
+        }
+        saveAndNotify();
+        renderList();
+        fillForm();
+        flash('선택했을 때 상태로 되돌렸습니다.');
+    };
     $('btnRemove').onclick = function () { removeButton(selectedId); };
 
     // 코드 입력란에서 Tab 키 → 들여쓰기
@@ -638,6 +715,7 @@
         var t = e.target, s = t.selectionStart;
         t.value = t.value.slice(0, s) + '    ' + t.value.slice(t.selectionEnd);
         t.selectionStart = t.selectionEnd = s + 4;
+        renderPreview();
     };
 
     // ---------- 추가 / 삭제 ----------

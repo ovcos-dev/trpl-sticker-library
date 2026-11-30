@@ -89,85 +89,75 @@
             </div>
         </section>
 
+        <!-- 버튼 편집: 한 줄 속성 인스펙터 (바꾸면 자동 저장) -->
         <form id="form" hidden autocomplete="off">
-            <div class="row">
-                <fieldset><legend>표시 이름</legend><input id="fDisplay" type="text"></fieldset>
-                <fieldset><legend id="lName">스크립트 이름</legend><input id="fName" type="text"></fieldset>
+            <div class="insp-head">
+                <div class="preview-bg mini"><div id="preview" class="dock-btn"></div></div>
+                <b id="hTitle"></b>
+                <span id="hTags"></span>
+                <span id="saveState" class="muted"></span>
             </div>
-            <hr>
 
-            <div class="row icon-row">
-                <span class="label">아이콘</span>
+            <div class="grp">표시</div>
+            <div class="prow"><span class="pl">표시 이름</span><div class="pc"><input id="fDisplay" type="text"></div></div>
+            <div class="prow"><span class="pl" id="lName">스크립트 이름</span><div class="pc"><input id="fName" type="text"></div></div>
+            <div class="prow"><span class="pl">아이콘</span><div class="pc">
                 <span id="iconThumb" class="icon-thumb"></span>
-                <button type="button" class="icon-btn" id="btnIconFile" title="파일에서 선택 (svg / png)">
-                    <svg viewBox="0 0 24 24"><path d="M10 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-8l-2-2z" fill="none" stroke="currentColor" stroke-width="2"/></svg>
-                </button>
+                <span id="iconName" class="muted ellipsis"></span>
                 <button type="button" class="icon-btn" id="btnIconSearch" title="아이콘 검색 (Iconify)">
                     <svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15 15l6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                </button>
+                <button type="button" class="icon-btn" id="btnIconFile" title="파일에서 선택 (svg / png)">
+                    <svg viewBox="0 0 24 24"><path d="M10 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-8l-2-2z" fill="none" stroke="currentColor" stroke-width="2"/></svg>
                 </button>
                 <button type="button" class="icon-btn" id="btnIconClear" title="아이콘 제거">
                     <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
                 </button>
-            </div>
-            <hr>
+            </div></div>
+            <div class="prow"><span class="pl">배경</span><div class="pc">
+                <span class="presets" data-key="bgColor"></span>
+                <input type="color" id="cBg"><input type="text" id="hBg" class="hex" maxlength="7">
+                <label class="chk"><input type="checkbox" id="tBg">투명</label>
+            </div></div>
+            <div class="prow"><span class="pl">테두리</span><div class="pc">
+                <input type="color" id="cBtn"><input type="text" id="hBtn" class="hex" maxlength="7">
+                <label class="chk"><input type="checkbox" id="tBtn">기본</label>
+            </div></div>
+            <div class="prow"><span class="pl">아이콘·글자</span><div class="pc">
+                <span class="presets" data-key="secondaryColor"></span>
+                <input type="color" id="cSec"><input type="text" id="hSec" class="hex" maxlength="7">
+            </div></div>
+            <div class="prow size-row" data-key="iconScale" data-scope="button"><span class="pl">아이콘 크기</span><div class="pc">
+                <input type="range"><input type="number" class="num"><span class="unit"></span>
+                <label class="chk"><input type="checkbox" class="common">공통값</label>
+            </div></div>
+            <div class="prow size-row" data-key="fontSize" data-scope="button"><span class="pl">폰트 크기</span><div class="pc">
+                <input type="range"><input type="number" class="num"><span class="unit"></span>
+                <label class="chk"><input type="checkbox" class="common">공통값</label>
+            </div></div>
 
-            <div class="row style-row">
-                <div class="colors">
-                    <div class="color-row">
-                        <span class="label">배경색</span>
-                        <input type="color" id="cBg"><input type="text" id="hBg" class="hex" maxlength="7">
-                        <label class="chk"><input type="checkbox" id="tBg">투명</label>
-                    </div>
-                    <div class="color-row">
-                        <span class="label">테두리색</span>
-                        <input type="color" id="cBtn"><input type="text" id="hBtn" class="hex" maxlength="7">
-                        <label class="chk"><input type="checkbox" id="tBtn">기본</label>
-                    </div>
-                    <div class="color-row">
-                        <span class="label">아이콘·글자색</span>
-                        <input type="color" id="cSec"><input type="text" id="hSec" class="hex" maxlength="7">
-                    </div>
-                </div>
-                <div class="preview-box">
-                    <span class="label">미리보기</span>
-                    <div class="preview-bg"><div id="preview" class="dock-btn"></div></div>
-                </div>
-            </div>
-            <div class="sizes">
-                <div class="size-row" data-key="iconScale" data-scope="button">
-                    <span class="label">아이콘 크기</span>
-                    <input type="range"><input type="number" class="num"><span class="unit"></span>
-                    <label class="chk"><input type="checkbox" class="common">공통값 사용</label>
-                </div>
-                <div class="size-row" data-key="fontSize" data-scope="button">
-                    <span class="label">폰트 크기</span>
-                    <input type="range"><input type="number" class="num"><span class="unit"></span>
-                    <label class="chk"><input type="checkbox" class="common">공통값 사용</label>
-                </div>
-            </div>
-            <hr>
-
-            <div id="onlineInfo" class="online-info" hidden></div>
-
-            <div class="row link-row" id="linkRow">
-                <label class="toggle">
-                    <span>파일 연결</span>
-                    <input id="fLink" type="checkbox"><i></i>
-                </label>
+            <div class="grp">동작</div>
+            <div class="prow" id="onlineInfo" hidden></div>
+            <div class="prow link-row" id="linkRow"><span class="pl">파일 연결</span><div class="pc">
+                <label class="toggle"><input id="fLink" type="checkbox"><i></i></label>
                 <button type="button" class="icon-btn" id="btnPick" title="파일 선택">
                     <svg viewBox="0 0 24 24"><path d="M10 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-8l-2-2z" fill="none" stroke="currentColor" stroke-width="2"/></svg>
                 </button>
                 <span id="fPath" class="path"></span>
+            </div></div>
+            <div class="prow tall" id="codeBox"><span class="pl" id="lCode">스크립트</span><div class="pc"><textarea id="fCode" spellcheck="false"></textarea></div></div>
+            <div class="prow tall"><span class="pl">설명</span><div class="pc"><textarea id="fDesc" rows="2"></textarea></div></div>
+            <div class="prow tall"><span class="pl">도움말</span><div class="pc"><textarea id="fHelp" rows="2" placeholder="패널에서 마우스를 올리면 표시"></textarea></div></div>
+
+            <div class="tip-preview">
+                <span class="muted">마우스 오버 미리보기</span>
+                <div id="tipBtn" class="dock-btn"></div>
+                <span id="tipText" class="tip-bubble"></span>
             </div>
 
-            <fieldset class="grow" id="codeBox"><legend id="lCode">스크립트</legend><textarea id="fCode" spellcheck="false"></textarea></fieldset>
-            <fieldset><legend>설명</legend><textarea id="fDesc" rows="3"></textarea></fieldset>
-            <fieldset><legend>도움말 (마우스를 올리면 표시)</legend><textarea id="fHelp" rows="3"></textarea></fieldset>
-
             <div class="actions">
-                <button type="button" id="btnUpdate">저장</button>
-                <button type="button" id="btnReset">되돌리기</button>
-                <button type="button" id="btnRemove" class="danger">삭제</button>
+                <button type="button" id="btnReset" title="이 버튼을 선택했을 때 상태로 되돌립니다">되돌리기</button>
+                <button type="button" id="btnRemove" class="danger">패널에서 빼기</button>
                 <span id="msg"></span>
             </div>
         </form>
