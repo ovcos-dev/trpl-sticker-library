@@ -17,6 +17,7 @@ scripts/       ← .jsx / .jsxbin  (Online Script 목록에 그대로 노출)
 expressions/   ← .js / .txt      (파일 내용 전체가 익스프레션으로 적용)
 README.md      ← 사용자용 설치·사용 안내
 CLAUDE.md      ← 이 파일
+sticker/TRPL_Sticker/  ← 패널(CEP) 소스
 ```
 
 - `main` 브랜치가 기준. 목록 이름 = 파일명(확장자 제외).
@@ -46,8 +47,8 @@ CLAUDE.md      ← 이 파일
 
 ## TRPL Sticker 패널 (CEP)
 
-- 패널 소스는 현재 이 저장소에 없다. 최신 소스 = 최신 릴리즈의 `TRPL_Sticker.zip` 내용.
-- 수정할 때는 최신 릴리즈 zip을 받아 풀어서 작업한다.
+- 패널 소스: `sticker/TRPL_Sticker/` (zip 최상위 `TRPL_Sticker/`와 동일 구조). 릴리즈 zip은 이 폴더를 그대로 압축해 만든다.
+- `sticker/`는 Online Script 목록에 노출되지 않는다. (`js/online.js`가 `scripts/`, `expressions/`만 읽음)
 - 식별자는 `TRPL_Sticker`로 통일. (구 이름 `trpl_AEdock` 사용 금지)
 - 버전: `CSXS/manifest.xml`의 `ExtensionBundleVersion`(3곳) = 릴리즈 태그(`v` 제외) = `CHANGELOG.md` 최상단.
 - 자동 업데이트(v1.0.2+): 패널이 `releases/latest`의 `TRPL_Sticker.zip`을 받아 manifest 버전이 태그와 같은지 검증한 뒤 교체한다. 태그와 manifest 버전이 다르면 설치가 거부된다.
