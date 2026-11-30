@@ -132,6 +132,8 @@ trpl-sticker-library/
 
 처음 설치한 사용자가 관리자의 버튼 구성으로 시작하도록 기본값을 포함합니다.
 
+> 이 메뉴는 관리자 PC에서만 보입니다. `%APPDATA%\TRPL_Sticker\` 폴더에 `admin.txt` 파일(내용은 비어 있어도 됨)을 만들어 두세요.
+
 1. 배포할 버전의 TRPL Sticker를 설치한 상태에서 TRPL Online Script 버튼 구성을 완성합니다.
 2. 설정 창 → **Panel Settings** → **현재 구성을 배포 기본값으로 저장** 을 선택합니다.
    - **포함**: TRPL Online Script 버튼(내려받은 파일, 아이콘, 색상, 크기 설정), 패널 설정
@@ -149,6 +151,8 @@ trpl-sticker-library/
    - 파일 이름은 반드시 `TRPL_Sticker.zip` 으로 유지해야 위 다운로드 링크가 최신 버전을 가리킵니다.
 5. **Set as the latest release** 를 확인하고 **Publish release** 를 선택합니다.
 
+- 태그 버전과 `CSXS/manifest.xml`의 `ExtensionBundleVersion`이 같아야 자동 업데이트가 설치합니다. (예: 태그 `v1.0.3` ↔ `ExtensionBundleVersion="1.0.3"`)
+
 ---
 
 ## 데이터 저장 위치
@@ -158,6 +162,7 @@ trpl-sticker-library/
 ```
 %APPDATA%\TRPL_Sticker\
 ├─ config.json     ← 버튼 구성 및 설정
+├─ update.json     ← 자동 업데이트 확인 기록
 ├─ icons\          ← 지정한 아이콘
 └─ online\         ← TRPL Online Script에서 내려받은 파일
 ```
@@ -167,6 +172,17 @@ trpl-sticker-library/
 ---
 
 ## 업데이트
+
+### 자동 업데이트 (v1.0.2부터)
+
+- After Effects를 실행할 때 Releases에 새 버전이 있으면 자동으로 설치하고 패널을 새로 불러옵니다. (6시간에 1번 확인)
+- 설정 창 → **Panel Settings** → **업데이트**에서 끌 수 있습니다. 끄면 새 버전이 있을 때 패널에 알림만 표시되고, 알림이나 **지금 업데이트**를 누르면 설치됩니다.
+- `manifest.xml`이 바뀐 버전은 설치 후 After Effects를 다시 시작해야 일부 변경이 적용됩니다. (안내 말풍선으로 표시)
+- 설치에 실패하면 이전 버전으로 되돌리고 오류를 표시합니다. PowerShell 실행이 제한된 PC에서는 아래 수동 업데이트를 사용하세요.
+
+### 수동 업데이트
+
+v1.0.1 이하 버전은 v1.0.2를 한 번 직접 설치해야 합니다.
 
 1. [Releases](https://github.com/ovcos-dev/trpl-sticker-library/releases)에서 새 버전의 `TRPL_Sticker.zip`을 내려받습니다.
 2. After Effects를 완전히 종료합니다.
