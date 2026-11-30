@@ -79,6 +79,13 @@ gh release create v<버전> TRPL_Sticker.zip --repo ovcos-dev/trpl-sticker-libra
 
 - 이 방식은 After Effects가 켜져 있어야 한다.
 
+### 확인용 설치 · 배포 기본값 가져오기 (클라우드 세션, AE 경유)
+
+- 확인용 설치: 빌드 zip을 `dist` 브랜치 `test/TRPL_Sticker.zip`에 push → PC에서 gh로 받아 SHA 대조 → `%APPDATA%\Adobe\CEP\extensions\TRPL_Sticker`를 `%TEMP%\trpl_backup_<시각>`에 백업 → 덮어쓰기. 패널·설정 창을 다시 열면 적용(manifest가 바뀌면 AE 재시작).
+- 배포 기본값: 사용자가 PC에서 "배포 기본값으로 저장"하면 설치 폴더의 `defaults/`에 저장된다. PC에서 `defaults` 폴더를 zip으로 묶어 `gh api -X PUT repos/.../contents/test/defaults.zip`(branch `dist`)로 올리고, 받아서 `sticker/TRPL_Sticker/defaults/`를 통째로 교체한다.
+- 끝나면 `dist`의 `test/`는 지운다.
+- 이미 릴리즈한 버전 번호로 다시 올리지 않는다. 자동 업데이트는 버전이 올라가야 받으므로, 수정이 있으면 다음 번호로 릴리즈한다.
+
 ## 저장소 밖 데이터 (참고)
 
 ```
