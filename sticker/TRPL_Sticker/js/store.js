@@ -138,6 +138,23 @@ var Store = (function () {
         return cfg;
     }
 
+    // 배포 기본값에 있는 같은 Online 버튼 (없으면 null). 아이콘 파일이 없으면 기본값에서 복사
+    function defaultButton(onlinePath) {
+        var r = window.cep.fs.readFile(defaultsDir + '/config.json');
+        if (r.err !== 0) return null;
+        var cfg;
+        try { cfg = JSON.parse(r.data); } catch (e) { return null; }
+        for (var i = 0; i < cfg.buttons.length; i++) {
+            var b = cfg.buttons[i];
+            if (b.source !== 'online' || b.onlinePath !== onlinePath) continue;
+            if (b.icon && !isAbsolute(b.icon) && !exists(dir + '/' + b.icon) && exists(defaultsDir + '/' + b.icon)) {
+                copyFile(defaultsDir + '/' + b.icon, dir + '/' + b.icon);
+            }
+            return b;
+        }
+        return null;
+    }
+
     // 현재 구성을 defaults 폴더로 내보내기
     // - 포함: TRPL Online Script 버튼(내려받은 파일 포함), 그 아이콘, 패널 설정
     // - 제외: 내 PC에 연결한 스크립트(Link file), 직접 입력한 Script / Expression 버튼
@@ -146,6 +163,7 @@ var Store = (function () {
         listFiles(defaultsDir).forEach(function (rel) { window.cep.fs.deleteFile(defaultsDir + '/' + rel); });
 
         var out = JSON.parse(JSON.stringify(cfg));
+        delete out.removedOnline; // 개인 기록은 배포하지 않음
         var excluded = out.buttons.filter(function (b) { return b.source !== 'online'; });
         out.buttons = out.buttons.filter(function (b) { return b.source === 'online'; });
         var report = {
@@ -262,6 +280,6 @@ var Store = (function () {
         load: load, save: save, readText: readText, dir: dir,
         DEFAULT_SETTINGS: DEFAULT_SETTINGS, RANGES: RANGES, sizeOf: sizeOf, DEFAULT_REPO: DEFAULT_REPO,
         renderIcon: renderIcon, copyIcon: copyIcon, saveIconSvg: saveIconSvg, absPath: absPath,
-        exportDefaults: exportDefaults, DEFAULT_BG: DEFAULT_BG, bgOf: bgOf, fgOf: fgOf
+        exportDefaults: exportDefaults, defaultButton: defaultButton, DEFAULT_BG: DEFAULT_BG, bgOf: bgOf, fgOf: fgOf
     };
 })();

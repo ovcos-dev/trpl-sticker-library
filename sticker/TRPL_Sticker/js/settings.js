@@ -193,7 +193,7 @@
             if (err) { online.error = err.message; renderList(); return; }
             config = Store.load();
             var isExpr = it.kind === 'expression';
-            config.buttons.push({
+            var nb = {
                 id: 'b_' + Date.now().toString(36),
                 source: 'online', onlinePath: it.path, onlineSha: it.sha,
                 type: isExpr ? 'expression' : 'file',
@@ -201,7 +201,12 @@
                 filePath: res.filePath || '', code: res.code || '',
                 icon: '', description: '', helptip: '',
                 bgColor: Store.DEFAULT_BG, btnColor: '', secondaryColor: '#ffffff'
-            });
+            };
+            // 예전에 뺐던 버튼이면 그때 설정, 아니면 배포 기본값의 이름·아이콘·색·설명을 그대로 복원
+            var keep = (config.removedOnline || {})[it.path] || Store.defaultButton(it.path);
+            if (keep) KEEP_FIELDS.forEach(function (k) { if (keep[k] !== undefined) nb[k] = keep[k]; });
+            if (config.removedOnline) delete config.removedOnline[it.path];
+            config.buttons.push(nb);
             online.error = '';
             saveAndNotify();
             renderList();
@@ -754,10 +759,20 @@
         $('fDisplay').focus();
     }
 
+    // Online 버튼을 뺐다가 다시 넣을 때 복원할 항목
+    var KEEP_FIELDS = ['displayName', 'icon', 'description', 'helptip', 'bgColor', 'btnColor', 'secondaryColor', 'iconScale', 'fontSize'];
+
     function removeButton(id) {
         config = Store.load();
         var gone = find(id);
-        if (gone && gone.source === 'online') Online.removeLocal(gone); // 내려받은 파일 정리
+        if (gone && gone.source === 'online') {
+            Online.removeLocal(gone); // 내려받은 파일 정리
+            // 다시 추가할 때 쓰도록 꾸민 설정은 남겨둠
+            var kept = {};
+            KEEP_FIELDS.forEach(function (k) { if (gone[k] !== undefined) kept[k] = gone[k]; });
+            config.removedOnline = config.removedOnline || {};
+            config.removedOnline[gone.onlinePath] = kept;
+        }
         config.buttons =config.buttons.filter(function (b) { return b.id !== id; });
         if (selectedId === id) selectedId = null;
         saveAndNotify();
