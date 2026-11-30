@@ -3,10 +3,10 @@
 /* 크기 값은 panel.js가 config.settings / 버튼별 값으로 덮어씀 */
 :root {
     --btn-size: 64px;
-    /* Claude 스타일 색상 */
-    --bg: #262624; --surface: #30302e; --surface-hover: #3a3a37;
-    --line: #4a4945; --text: #f5f4ef; --muted: #a3a097;
-    --accent: #d97757; --danger: #e5726f;
+    /* A · AE 네이티브: 플랫 그레이 + 파란 강조 */
+    --bg: #232323; --surface: #2e2e2e; --surface-hover: #383838;
+    --line: #3a3a3a; --text: #e6e6e6; --muted: #9a9a9a;
+    --accent: #4a9eff; --danger: #e5726f;
 }
 .dock-btn { --icon-scale: 60%; --font-size: 15px; }
 
@@ -24,7 +24,7 @@ body { display: flex; flex-direction: column; }
 #grid {
     flex: 1; min-height: 0; overflow-y: auto;
     display: grid; grid-template-columns: repeat(auto-fill, var(--btn-size));
-    gap: 6px; padding: 8px; align-content: start;
+    gap: 4px; padding: 8px; align-content: start;
     scrollbar-width: none;           /* 스크롤바만 숨김 (휠·터치패드 스크롤은 유지) */
 }
 #grid::-webkit-scrollbar { display: none; }
@@ -33,7 +33,7 @@ body { display: flex; flex-direction: column; }
     position: relative;
     width: var(--btn-size); height: var(--btn-size);
     display: flex; align-items: center; justify-content: center;
-    background: var(--surface); border: 1px solid transparent; border-radius: 8px;
+    background: var(--surface); border: 1px solid transparent; border-radius: 3px;
     color: var(--text);
     cursor: pointer; overflow: hidden;
     transition: border-color 0.12s, background-color 0.12s, transform 0.05s;
@@ -84,8 +84,8 @@ body:hover .add-btn.ghost:hover { opacity: 1; }
 /* 오류 말풍선 */
 #toast {
     position: fixed; left: 8px; right: 8px; bottom: 8px;
-    padding: 8px 10px; border-radius: 8px;
-    background: #3b2523; border: 1px solid var(--danger); color: #f6d3cf;
+    padding: 7px 9px; border-radius: 2px;
+    background: #3a2626; border: 1px solid var(--danger); color: #f6d3cf;
     font-size: 11px; line-height: 1.4; word-break: break-all;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
     opacity: 0; transform: translateY(6px); pointer-events: none;
@@ -95,7 +95,7 @@ body:hover .add-btn.ghost:hover { opacity: 1; }
 #toast.show { opacity: 1; transform: none; pointer-events: auto; }
 
 /* 안내 말풍선 (업데이트 알림) */
-#toast.info { background: var(--surface); border-color: var(--line); color: var(--text); }
+#toast.info { background: #2b2b2b; border-color: var(--line); color: var(--text); }
 
 /* GitHub 업데이트 있음 표시 */
 .upd-dot {

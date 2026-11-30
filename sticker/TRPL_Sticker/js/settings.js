@@ -6,7 +6,7 @@
     var selectedId = null;
     var draftPath = ''; // 폼에서 선택한 파일 경로 (UPDATE 전까지 임시)
     var draft = {};     // 아이콘·컬러 임시값 { icon, bgColor, btnColor, secondaryColor }
-    var DEFAULT_BORDER = '#4a4945';
+    var DEFAULT_BORDER = '#3a3a3a';
     var PANEL = '__panel__'; // 목록의 Panel Settings 항목 id
 
     // Online Script 버튼(source: 'online')은 TRPL Online Script 목록에서만 표시

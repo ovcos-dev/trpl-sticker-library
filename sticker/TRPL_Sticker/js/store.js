@@ -15,29 +15,29 @@ var Store = (function () {
                     displayName: 'SCR1', name: 'sample script',
                     filePath: '', code: 'alert("TRPL Sticker: Script 버튼이 정상적으로 동작합니다.");',
                     icon: '', description: '', helptip: '샘플 Script 버튼',
-                    bgColor: '#30302e', btnColor: '', secondaryColor: '#ffffff'
+                    bgColor: '#2e2e2e', btnColor: '', secondaryColor: '#ffffff'
                 },
                 {
                     id: 'b_002', type: 'expression',
                     displayName: 'EXP1', name: 'sample expression',
                     filePath: '', code: 'wiggle(2, 20)',
                     icon: '', description: '', helptip: '선택한 속성에 wiggle(2, 20) 적용',
-                    bgColor: '#30302e', btnColor: '', secondaryColor: '#ffffff'
+                    bgColor: '#2e2e2e', btnColor: '', secondaryColor: '#ffffff'
                 },
                 {
                     id: 'b_003', type: 'file',
                     displayName: 'FILE1', name: 'sample file',
                     filePath: extPath + '/samples/hello.jsx', code: '',
                     icon: '', description: '', helptip: '샘플 Link file 버튼',
-                    bgColor: '#30302e', btnColor: '', secondaryColor: '#ffffff'
+                    bgColor: '#2e2e2e', btnColor: '', secondaryColor: '#ffffff'
                 }
             ]
         };
     }
 
-    // 버튼 배경 기본값. 예전 기본값(#1e1e1e)이 저장된 버튼도 새 기본값으로 표시
-    var DEFAULT_BG = '#30302e';
-    function bgOf(c) { return (!c || c.toLowerCase() === '#1e1e1e') ? DEFAULT_BG : c; }
+    // 버튼 배경 기본값. 예전 기본값(#1e1e1e, #30302e)이 저장된 버튼도 새 기본값으로 표시
+    var DEFAULT_BG = '#2e2e2e';
+    function bgOf(c) { var l = c ? c.toLowerCase() : ''; return (!l || l === '#1e1e1e' || l === '#30302e') ? DEFAULT_BG : c; }
 
     // 패널 공통 크기 (버튼별 iconScale / fontSize 가 null·없으면 이 값 사용)
     var DEFAULT_SETTINGS = { buttonSize: 64, iconScale: 60, fontSize: 15 };
