@@ -8,6 +8,11 @@
 <body>
     <!-- 왼쪽: 목록 -->
     <aside id="side">
+        <!-- 위: 패널 미리보기 (클릭 = 선택, 드래그 = 순서 변경) -->
+        <section id="dockCol">
+            <div class="col-head"><span>패널 미리보기</span><span class="muted">클릭 = 편집 · 드래그 = 순서 변경</span></div>
+            <div id="dockPreview"></div>
+        </section>
         <div class="search">
             <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
             <input id="search" type="text" placeholder="스크립트 검색">
@@ -15,14 +20,6 @@
         <div id="list"></div>
     </aside>
     <div class="divider" data-target="side" title="드래그해서 폭 조절"></div>
-
-    <!-- 가운데: 패널 미리보기 (클릭 = 선택, 드래그 = 순서 변경) -->
-    <section id="dockCol">
-        <div class="col-head"><span>패널 미리보기</span><span class="muted">실제 크기</span></div>
-        <div id="dockPreview"></div>
-        <p class="muted hint">버튼을 클릭하면 편집, 드래그하면 순서가 바뀝니다. 열 폭을 패널 폭에 맞추면 줄바꿈도 같게 보입니다.</p>
-    </section>
-    <div class="divider" data-target="dockCol" title="드래그해서 폭 조절"></div>
 
     <!-- 오른쪽: 상세 편집 -->
     <main id="detail">
@@ -152,7 +149,6 @@
             <div class="actions">
                 <button type="button" id="btnUpdate">저장</button>
                 <button type="button" id="btnReset" title="저장하지 않은 변경 사항을 취소합니다">되돌리기</button>
-                <button type="button" id="btnRemove" class="danger">패널에서 빼기</button>
                 <span id="msg"></span>
             </div>
         </form>

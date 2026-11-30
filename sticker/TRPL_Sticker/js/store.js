@@ -139,11 +139,14 @@ var Store = (function () {
     }
 
     // 배포 기본값에 있는 같은 Online 버튼 (없으면 null). 아이콘 파일이 없으면 기본값에서 복사
+    var defaultsCache = null; // 배포 기본값은 실행 중 바뀌지 않으므로 한 번만 읽음
     function defaultButton(onlinePath) {
-        var r = window.cep.fs.readFile(defaultsDir + '/config.json');
-        if (r.err !== 0) return null;
-        var cfg;
-        try { cfg = JSON.parse(r.data); } catch (e) { return null; }
+        if (!defaultsCache) {
+            var r = window.cep.fs.readFile(defaultsDir + '/config.json');
+            if (r.err !== 0) return null;
+            try { defaultsCache = JSON.parse(r.data); } catch (e) { return null; }
+        }
+        var cfg = defaultsCache;
         for (var i = 0; i < cfg.buttons.length; i++) {
             var b = cfg.buttons[i];
             if (b.source !== 'online' || b.onlinePath !== onlinePath) continue;

@@ -31,7 +31,7 @@ body { display: flex; }
 
 /* ---------- 왼쪽 ---------- */
 #side {
-    width: 260px; flex-shrink: 0; padding-top: 12px;
+    width: 300px; flex-shrink: 0;
     background: var(--side);
     border-right: 1px solid var(--line);
     display: flex; flex-direction: column;
@@ -80,7 +80,7 @@ body { display: flex; }
 body.resizing { cursor: col-resize; user-select: none; }
 
 /* ---------- 가운데: 패널 미리보기 ---------- */
-#dockCol { width: 264px; flex-shrink: 0; background: #202020; padding: 12px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; user-select: none; }
+#dockCol { flex-shrink: 0; max-height: 45%; background: #202020; padding: 12px; margin-bottom: 12px; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; overflow-y: auto; user-select: none; }
 .col-head { display: flex; justify-content: space-between; font-size: 11px; font-weight: 600; color: var(--muted); }
 .col-head .muted { font-weight: 400; font-size: 11px; }
 #dockPreview { display: flex; flex-wrap: wrap; gap: 4px; align-content: flex-start; padding: 6px; background: #232323; border: 1px solid var(--line); border-radius: 2px; min-height: 60px; }

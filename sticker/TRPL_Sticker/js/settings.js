@@ -150,6 +150,12 @@
         });
     }
 
+    // 패널에 없는 Github 항목의 목록 아이콘: 뺄 때 보관한 설정 → 배포 기본값
+    function keptIcon(path) {
+        var kept = (config.removedOnline || {})[path] || Store.defaultButton(path);
+        return kept ? kept.icon : '';
+    }
+
     function onlineRow(it) {
         var b = onlineButton(it.path);
         var row = document.createElement('div');
@@ -161,7 +167,7 @@
             (online.busy[it.path] ? '…' : b ? '✓' : '') + '</span>';
         row.querySelector('.t').textContent = b ? (b.name || it.name) : it.name;
         row.title = it.path;
-        row.insertBefore(makeListIcon(b && b.icon), row.firstChild);
+        row.insertBefore(makeListIcon(b ? b.icon : keptIcon(it.path)), row.firstChild);
 
         row.onclick = function () { if (b) select(b.id); };
         row.querySelector('.check').onclick = function (e) {
@@ -718,7 +724,6 @@
 
     // 되돌리기: 마지막으로 저장한 상태로 폼을 다시 채움
     $('btnReset').onclick = function () { fillForm(); flash('변경 사항을 취소했습니다.'); };
-    $('btnRemove').onclick = function () { removeButton(selectedId); };
 
     // 코드 입력란에서 Tab 키 → 들여쓰기
     $('fCode').onkeydown = function (e) {
@@ -925,7 +930,7 @@
 
     // ---------- 열 폭·창 크기 기억 (%APPDATA%/TRPL_Sticker/ui.json, 배포 기본값과 무관) ----------
     var UI_FILE = Store.dir + '/ui.json';
-    var COL_MIN = { side: 180, dockCol: 200 };
+    var COL_MIN = { side: 220 };
     var DETAIL_MIN = 360;
     var ui = (function () {
         try { return JSON.parse(Store.readText(UI_FILE) || '{}') || {}; } catch (e) { return {}; }
@@ -934,16 +939,11 @@
         window.cep.fs.makedir(Store.dir);
         window.cep.fs.writeFile(UI_FILE, JSON.stringify(ui, null, 2));
     }
-    // 오른쪽 설정 영역이 최소 폭을 지키도록 가운데 → 왼쪽 순으로 줄임
+    // 오른쪽 설정 영역이 최소 폭을 지키도록 왼쪽 열을 줄임
     function applyCols() {
-        var side = $('side'), dock = $('dockCol');
-        var sw = Math.max(COL_MIN.side, ui.side || 260);
-        var dw = Math.max(COL_MIN.dockCol, ui.dockCol || 264);
-        var room = window.innerWidth - DETAIL_MIN - 10;
-        if (sw + dw > room) dw = Math.max(COL_MIN.dockCol, room - sw);
-        if (sw + dw > room) sw = Math.max(COL_MIN.side, room - dw);
-        side.style.width = sw + 'px';
-        dock.style.width = dw + 'px';
+        var room = window.innerWidth - DETAIL_MIN - 5;
+        var sw = Math.max(COL_MIN.side, Math.min(ui.side || 300, room));
+        $('side').style.width = sw + 'px';
     }
     Array.prototype.forEach.call(document.querySelectorAll('.divider'), function (dv) {
         dv.onmousedown = function (e) {
@@ -951,11 +951,10 @@
             var key = dv.getAttribute('data-target');
             var col = $(key);
             var startX = e.clientX, startW = col.getBoundingClientRect().width;
-            var other = key === 'side' ? $('dockCol') : $('side');
             dv.classList.add('drag');
             document.body.classList.add('resizing');
             function onMove(ev) {
-                var max = window.innerWidth - DETAIL_MIN - 10 - other.getBoundingClientRect().width;
+                var max = window.innerWidth - DETAIL_MIN - 5;
                 var w = Math.min(max, Math.max(COL_MIN[key], startW + ev.clientX - startX));
                 col.style.width = w + 'px';
             }
