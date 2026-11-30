@@ -547,11 +547,6 @@
         $('btnIconClear').disabled = !draft.icon;
         $('iconName').textContent = draft.icon ? draft.icon.replace(/^.*[\\/]/, '').replace(/\.(svg|png)$/i, '') : '';
 
-        // 마우스 오버 미리보기: 패널 버튼 + 도움말 말풍선
-        makeBtnEl(b, Store.sizeOf(config, b), $('tipBtn'));
-        var help = $('fHelp').value.trim();
-        $('tipText').textContent = help || '(도움말 없음 · 이름이 표시됩니다: ' + ($('fName').value || b.displayName) + ')';
-        $('tipText').classList.toggle('empty', !help);
         $('hTitle').textContent = $('fDisplay').value || $('fName').value;
         renderPresets();
         scheduleSave();

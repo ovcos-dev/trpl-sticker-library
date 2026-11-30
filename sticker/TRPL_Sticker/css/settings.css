@@ -392,17 +392,6 @@ textarea[readonly] { color: var(--muted); }
 .presets .sw:hover { border-color: var(--muted); }
 .presets .sw.on { border-color: #fff; box-shadow: 0 0 0 2px rgba(74, 158, 255, 0.5); }
 
-.tip-preview {
-    display: flex; align-items: center; gap: 14px;
-    margin: 16px; padding: 12px; border: 1px dashed var(--line); border-radius: 3px;
-}
-.tip-preview > .muted { width: 84px; flex-shrink: 0; font-size: 11px; }
-#tipBtn { flex-shrink: 0; }
-.tip-bubble {
-    padding: 6px 10px; background: #111; border: 1px solid #444; border-radius: 3px;
-    font-size: 11px; color: #ddd; max-width: 100%; white-space: pre-wrap;
-}
-.tip-bubble.empty { color: var(--muted); }
 #form .actions { padding: 12px 16px 16px; }
 
 /* 버튼 글자는 줄바꿈 없이, 메시지는 한 줄 말줄임 */
